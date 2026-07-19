@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BBMP–Maps Reconciliation Register · Bengaluru MSME Visibility Auditor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14181A;
+    --panel:#1B211F;
+    --panel-raised:#212824;
+    --line:#333B37;
+    --parchment:#E8E1CF;
+    --parchment-dim:#B8AF98;
+    --brass:#B08D57;
+    --brass-bright:#D3AC72;
+    --ghost:#8B7FD1;
+    --suppressed:#E0A845;
+    --fraud:#D1544A;
+    --verified:#6FA37A;
+    --text-hi:#EDEAE0;
+    --text-mid:#A9B0AB;
+    --text-low:#6E7671;
+  }
+  *{box-sizing:border-box;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+  html,body{margin:0;padding:0;background:var(--ink);color:var(--text-hi);font-family:'IBM Plex Sans',sans-serif;}
+  body{min-height:100vh;}
+  ::selection{background:var(--brass);color:var(--ink);}
+
+  a,button{font-family:inherit;}
+  button{cursor:pointer;}
+  :focus-visible{outline:2px solid var(--brass-bright); outline-offset:2px;}
+
+  .wrap{max-width:1360px;margin:0 auto;padding:28px 32px 80px;}
+
+  /* ===== Masthead ===== */
+  .masthead{
+    border-bottom:1px solid var(--line);
+    padding-bottom:20px;
+    margin-bottom:22px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .masthead-title{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:clamp(26px,3.4vw,40px);
+    letter-spacing:-0.01em;
+    line-height:1.05;
+    color:var(--parchment);
+  }
+  .masthead-title em{
+    font-style:italic;
+    font-weight:500;
+    color:var(--brass-bright);
+  }
+  .masthead-sub{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--text-low);
+    margin-top:6px;
+  }
+  .masthead-meta{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--text-mid);
+    text-align:right;
+    line-height:1.8;
+  }
+  .masthead-meta b{color:var(--parchment);font-weight:600;}
+
+  /* ===== Pipeline strip ===== */
+  .pipeline{
+    display:flex;
+    align-items:center;
+    gap:0;
+    margin-bottom:26px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--panel);
+    padding:14px 18px;
+    overflow-x:auto;
+  }
+  .pipe-step{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    flex-shrink:0;
+    padding:0 18px;
+    position:relative;
+  }
+  .pipe-step:not(:last-child)::after{
+    content:'';
+    position:absolute;
+    right:-1px;
+    top:50%;
+    width:36px;
+    height:1px;
+    background:var(--line);
+    transform:translateY(-50%);
+  }
+  .pipe-dot{
+    width:20px;height:20px;border-radius:50%;
+    background:var(--verified);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;color:var(--ink);font-weight:700;flex-shrink:0;
+  }
+  .pipe-label{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.03em;color:var(--text-mid);white-space:nowrap;}
+  .pipe-label b{color:var(--text-hi);font-weight:600;}
+
+  /* ===== Stat cards ===== */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin-bottom:26px;
+  }
+  .stat-card{
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--panel);
+    padding:18px 20px;
+    position:relative;
+    overflow:hidden;
+  }
+  .stat-card::before{
+    content:'';
+    position:absolute;top:0;left:0;right:0;height:3px;
+    background:var(--accent);
+  }
+  .stat-card.ghost{--accent:var(--ghost);}
+  .stat-card.suppressed{--accent:var(--suppressed);}
+  .stat-card.fraud{--accent:var(--fraud);}
+  .stat-card.verified{--accent:var(--verified);}
+  .stat-num{font-family:'IBM Plex Mono',monospace;font-size:32px;font-weight:600;color:var(--text-hi);}
+  .stat-num small{font-size:16px;color:var(--text-low);font-weight:400;}
+  .stat-name{font-size:12.5px;color:var(--accent);font-weight:600;margin-top:4px;}
+  .stat-desc{font-size:11.5px;color:var(--text-low);margin-top:6px;line-height:1.5;}
+
+  /* ===== Main grid ===== */
+  .board{
+    display:grid;
+    grid-template-columns:220px 1fr;
+    gap:22px;
+  }
+  .board.with-drawer{grid-template-columns:220px 1fr 380px;}
+
+  /* Ward index */
+  .ward-index{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:6px;height:fit-content;}
+  .ward-index-title{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-low);padding:12px 14px 8px;}
+  .ward-item{
+    display:flex;justify-content:space-between;align-items:center;
+    width:100%;background:none;border:none;text-align:left;
+    padding:10px 14px;border-radius:6px;color:var(--text-mid);
+    font-size:13.5px;
+  }
+  .ward-item:hover{background:var(--panel-raised);color:var(--text-hi);}
+  .ward-item.active{background:var(--panel-raised);color:var(--parchment);}
+  .ward-item.active .ward-count{color:var(--brass-bright);}
+  .ward-count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-low);}
+
+  /* Cell grid (S2-stand-in map) */
+  .cellmap{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(46px,1fr));
+    gap:4px;
+    padding:10px 14px 14px;
+  }
+  .cell{
+    aspect-ratio:1;
+    border-radius:4px;
+    background:var(--line);
+    opacity:0.55;
+  }
+  .cell.on{opacity:1;}
+
+  /* Ledger */
+  .ledger{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden;}
+  .ledger-head{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 18px;border-bottom:1px solid var(--line);
+  }
+  .ledger-title{font-family:'Fraunces',serif;font-size:17px;font-weight:600;color:var(--parchment);}
+  .ledger-filter-tags{display:flex;gap:6px;flex-wrap:wrap;}
+  .tag{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.03em;
+    padding:5px 9px;border-radius:100px;border:1px solid var(--line);
+    color:var(--text-mid);background:var(--panel-raised);
+  }
+  .tag.active{color:var(--ink);border-color:transparent;font-weight:600;}
+  .tag.active.tag-ghost{background:var(--ghost);}
+  .tag.active.tag-suppressed{background:var(--suppressed);}
+  .tag.active.tag-fraud{background:var(--fraud);}
+  .tag.active.tag-verified{background:var(--verified);}
+  .tag.active.tag-all{background:var(--parchment);}
+
+  table{width:100%;border-collapse:collapse;}
+  thead th{
+    text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+    letter-spacing:0.06em;text-transform:uppercase;color:var(--text-low);
+    padding:10px 18px;border-bottom:1px solid var(--line);font-weight:500;
+  }
+  tbody tr{border-bottom:1px solid var(--line);cursor:pointer;transition:background 0.12s;}
+  tbody tr:last-child{border-bottom:none;}
+  tbody tr:hover{background:var(--panel-raised);}
+  tbody tr.selected{background:var(--panel-raised);box-shadow:inset 3px 0 0 var(--brass-bright);}
+  tbody td{padding:13px 18px;font-size:13.5px;color:var(--text-hi);vertical-align:top;}
+  .biz-name{font-weight:600;}
+  .biz-cat{color:var(--text-low);font-size:12px;margin-top:2px;}
+  .biz-ward{color:var(--text-mid);font-size:12.5px;}
+  .status-pill{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.02em;
+    padding:4px 9px;border-radius:100px;font-weight:600;
+  }
+  .status-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;}
+  .status-pill.ghost{color:var(--ghost);background:rgba(139,127,209,0.12);}
+  .status-pill.suppressed{color:var(--suppressed);background:rgba(224,168,69,0.12);}
+  .status-pill.fraud{color:var(--fraud);background:rgba(209,84,74,0.12);}
+  .status-pill.verified{color:var(--verified);background:rgba(111,163,122,0.12);}
+  .reviews{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-mid);}
+  .empty-row td{padding:40px 18px;text-align:center;color:var(--text-low);font-size:13px;}
+
+  /* ===== Case file drawer ===== */
+  .drawer{
+    border:1px solid var(--brass);
+    border-radius:10px;
+    background:var(--panel);
+    height:fit-content;
+    position:sticky;
+    top:20px;
+    overflow:hidden;
+    animation:slideIn 0.28s ease;
+  }
+  @keyframes slideIn{from{opacity:0;transform:translateX(14px);} to{opacity:1;transform:translateX(0);}}
+  .drawer-head{
+    padding:16px 20px;border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:flex-start;
+    background:var(--panel-raised);
+  }
+  .drawer-title{font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:var(--parchment);}
+  .drawer-close{background:none;border:none;color:var(--text-low);font-size:18px;line-height:1;padding:2px 6px;}
+  .drawer-close:hover{color:var(--text-hi);}
+  .drawer-body{padding:18px 20px;}
+  .drawer-section{margin-bottom:18px;}
+  .drawer-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-low);margin-bottom:8px;}
+  .raw-address{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--text-mid);
+    background:var(--ink);border:1px solid var(--line);border-radius:6px;
+    padding:10px 12px;line-height:1.6;
+  }
+  .parsed-json{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;
+    background:var(--ink);border:1px solid var(--line);border-radius:6px;
+    padding:10px 12px;line-height:1.75;color:var(--text-mid);
+  }
+  .parsed-json .k{color:var(--brass-bright);}
+  .parsed-json .v{color:var(--text-hi);}
+  .s2cell{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--verified);}
+
+  .stamp-zone{
+    margin-top:4px;
+    display:flex;justify-content:center;padding:6px 0 2px;
+  }
+  .stamp{
+    font-family:'Fraunces',serif;font-weight:700;font-size:19px;letter-spacing:0.04em;
+    border:3px solid currentColor;border-radius:8px;
+    padding:8px 18px;transform:rotate(-4deg);
+    text-transform:uppercase;
+    animation:stampDown 0.4s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes stampDown{0%{transform:rotate(-4deg) scale(2.2);opacity:0;} 60%{opacity:1;} 100%{transform:rotate(-4deg) scale(1);opacity:1;}}
+  .stamp.ghost{color:var(--ghost);}
+  .stamp.suppressed{color:var(--suppressed);}
+  .stamp.fraud{color:var(--fraud);}
+  .stamp.verified{color:var(--verified);}
+
+  .reason{font-size:12.5px;color:var(--text-mid);line-height:1.65;margin-top:10px;}
+  .reason b{color:var(--text-hi);}
+
+  .drawer-placeholder{
+    padding:60px 24px;text-align:center;color:var(--text-low);
+  }
+  .drawer-placeholder .big{font-family:'Fraunces',serif;font-style:italic;font-size:16px;color:var(--text-mid);margin-bottom:8px;}
+  .drawer-placeholder p{font-size:12.5px;line-height:1.6;}
+
+  .footnote{
+    margin-top:34px;padding-top:18px;border-top:1px solid var(--line);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-low);line-height:1.8;
+  }
+  .footnote b{color:var(--text-mid);}
+
+  @media (max-width: 980px){
+    .board, .board.with-drawer{grid-template-columns:1fr;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .drawer{position:static;}
+    .masthead{align-items:flex-start;}
+    .masthead-meta{text-align:left;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <div class="masthead-title">MSME Visibility <em>Register</em></div>
+      <div class="masthead-sub">BBMP trade license × Google Maps reconciliation — Bengaluru</div>
+    </div>
+    <div class="masthead-meta">
+      AUDIT RUN <b>#0042</b> · 6 WARDS<br>
+      RECORDS SCANNED <b id="metaTotal">—</b><br>
+      DATA <b>SYNTHETIC / DEMO</b>
+    </div>
+  </div>
+
+  <div class="pipeline">
+    <div class="pipe-step"><div class="pipe-dot">✓</div><div class="pipe-label"><b>Ingest</b> · BBMP CSV</div></div>
+    <div class="pipe-step"><div class="pipe-dot">✓</div><div class="pipe-label"><b>Parse</b> · LLM address JSON</div></div>
+    <div class="pipe-step"><div class="pipe-dot">✓</div><div class="pipe-label"><b>Geocode</b> · S2 cell ID</div></div>
+    <div class="pipe-step"><div class="pipe-dot">✓</div><div class="pipe-label"><b>Reconcile</b> · Places match</div></div>
+    <div class="pipe-step"><div class="pipe-dot">✓</div><div class="pipe-label"><b>Classify</b> · bucket + reason</div></div>
+  </div>
+
+  <div class="stats" id="statCards"></div>
+
+  <div class="board" id="board">
+    <div class="ward-index">
+      <div class="ward-index-title">Wards</div>
+      <div id="wardList"></div>
+      <div class="cellmap" id="cellMap"></div>
+    </div>
+
+    <div class="ledger">
+      <div class="ledger-head">
+        <div class="ledger-title">Business ledger</div>
+        <div class="ledger-filter-tags" id="filterTags"></div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Business</th>
+            <th>Ward</th>
+            <th>Status</th>
+            <th>Reviews</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+
+    <div id="drawerSlot"></div>
+  </div>
+
+  <div class="footnote">
+    <b>What this is:</b> a working prototype of the reconciliation logic — not live data. Real build ingests public BBMP trade-license CSVs (data.opencity.in), parses landmark-style addresses via Claude, geocodes to S2 cell IDs, and reconciles against Google Places (place_id only, per API caching policy) to flag Ghost / Suppressed-SAB / Fraud businesses for a local-SEO agency's outreach queue — not for direct scraped-contact outreach.
+  </div>
+</div>
+
+<script>
+const BUCKET_META = {
+  ghost:      { label:'Ghost MSME',      color:'var(--ghost)',      short:'GHOST' },
+  suppressed: { label:'Suppressed SAB',  color:'var(--suppressed)', short:'SUPPRESSED' },
+  fraud:      { label:'Fraud flag',      color:'var(--fraud)',      short:'FRAUD FLAG' },
+  verified:   { label:'Healthy / verified', color:'var(--verified)', short:'VERIFIED' }
+};
+
+const WARDS = ['BTM Layout','Jayanagar','Mahadevapura','HSR Layout','Indiranagar','Banashankari'];
+
+const DATA = [
+  {name:'Sri Ganesha Electricals', cat:'Electrician (SAB)', ward:'BTM Layout', raw:'No. 14, Opp. Ganesha Temple, 5th Cross, BTM Layout 2nd Stage', parsed:{building:'No. 14',landmark:'Opp. Ganesha Temple',street:'5th Cross',locality:'BTM Layout 2nd Stage',city:'Bengaluru',pincode:'560076'}, s2:'8B2F-A114-C7', bucket:'suppressed', reviews:3, reason:'Listed on Maps but SAB address is hidden per Google guidelines. Ranking anchored to unpublished verification point, not the declared 12-zip service area. Review velocity has stalled at 3 for 14 months.'},
+  {name:'Manjunath Tailors', cat:'Tailoring & Alterations', ward:'BTM Layout', raw:'Shop 3, Near Canara Bank ATM, 16th Main, BTM 1st Stage', parsed:{building:'Shop 3',landmark:'Near Canara Bank ATM',street:'16th Main',locality:'BTM 1st Stage',city:'Bengaluru',pincode:'560068'}, s2:'8B2F-A118-2D', bucket:'ghost', reviews:0, reason:'Udyam-registered (Micro, textiles NIC code) — zero match on Places Text Search within a 400m radius of the geocoded point. No public digital footprint detected on any platform.'},
+  {name:'Fresh Print & Xerox', cat:'Printing & Stationery', ward:'BTM Layout', raw:'#7, 1st Cross, Behind BDA Complex, BTM Layout', parsed:{building:'#7',landmark:'Behind BDA Complex',street:'1st Cross',locality:'BTM Layout',city:'Bengaluru',pincode:'560076'}, s2:'8B2F-A11C-9F', bucket:'verified', reviews:41, reason:'BBMP trade license + Udyam record both NAP-consistent with the live Maps listing. Address is public. Review count and recency both healthy.'},
+  {name:'24/7 Speedy Locksmith Bengaluru', cat:'Locksmith', ward:'BTM Layout', raw:'Central BTM Layout (no fixed shopfront listed)', parsed:{building:'—',landmark:'—',street:'—',locality:'Central BTM Layout',city:'Bengaluru',pincode:'—'}, s2:'8B2F-A120-11', bucket:'fraud', reviews:187, reason:'Ranks #1 for "locksmith BTM Layout" — a duress-vertical keyword. No matching Udyam or BBMP trade license record. Registered address resolves to a vacant plot. Flagged for map redressal review.'},
+
+  {name:'Amma\'s Home Tiffin Service', cat:'Home Kitchen / Tiffin (SAB)', ward:'Jayanagar', raw:'Flat 2B, Opp. SBI Bank, 4th Block, Jayanagar', parsed:{building:'Flat 2B',landmark:'Opp. SBI Bank',street:'—',locality:'4th Block, Jayanagar',city:'Bengaluru',pincode:'560011'}, s2:'8B31-C205-6A', bucket:'suppressed', reviews:6, reason:'Residential SAB — address correctly hidden, but proximity ranking has collapsed to a 300m radius around the hidden anchor. The declared 8km tiffin delivery zone is functionally invisible in search.'},
+  {name:'Jayanagar Hardware Mart', cat:'Hardware Store', ward:'Jayanagar', raw:'34, 11th Main Road, Jayanagar 4th Block', parsed:{building:'34',landmark:'—',street:'11th Main Road',locality:'Jayanagar 4th Block',city:'Bengaluru',pincode:'560011'}, s2:'8B31-C208-33', bucket:'verified', reviews:112, reason:'Storefront business, address public and NAP-consistent across BBMP, Udyam and Maps. Strong review base.'},
+  {name:'Precision Watch & Clock Repair', cat:'Electronics Repair', ward:'Jayanagar', raw:'Shop 9, Near Ragigudda Temple Steps, Jayanagar', parsed:{building:'Shop 9',landmark:'Near Ragigudda Temple Steps',street:'—',locality:'Jayanagar',city:'Bengaluru',pincode:'560041'}, s2:'8B31-C20C-77', bucket:'ghost', reviews:0, reason:'Udyam-registered under Repair Services NIC code. No corresponding Places record found — landmark-only address likely defeated a prior geocoding attempt, dropping the pin at the ward centroid instead of the shop.'},
+
+  {name:'Rapid Fix Plumbing Works', cat:'Plumbing (SAB)', ward:'Mahadevapura', raw:'House No. 221, Near Water Tank, Ramagondanahalli, Mahadevapura', parsed:{building:'House No. 221',landmark:'Near Water Tank',street:'—',locality:'Ramagondanahalli, Mahadevapura',city:'Bengaluru',pincode:'560066'}, s2:'8B4C-E301-1B', bucket:'suppressed', reviews:2, reason:'Classic Hidden Address Paradox: hides residence per policy, loses all ranking authority across its declared Whitefield–Marathahalli service corridor.'},
+  {name:'Techpoint Mobile & Laptop Care', cat:'Mobile/Laptop Repair', ward:'Mahadevapura', raw:'Ground Floor, ITPL Main Road, Mahadevapura', parsed:{building:'Ground Floor',landmark:'—',street:'ITPL Main Road',locality:'Mahadevapura',city:'Bengaluru',pincode:'560048'}, s2:'8B4C-E305-9C', bucket:'verified', reviews:76, reason:'Storefront, consistent NAP, active review growth. No issues flagged.'},
+  {name:'Emergency Garage Door Experts', cat:'Garage Door Repair', ward:'Mahadevapura', raw:'Serving all of Mahadevapura (call center routed)', parsed:{building:'—',landmark:'—',street:'—',locality:'Mahadevapura',city:'Bengaluru',pincode:'—'}, s2:'8B4C-E30A-40', bucket:'fraud', reviews:94, reason:'Duress-vertical keyword-stuffed title. Phone routes to an out-of-state call center. No Udyam or BBMP record at the declared coordinates — flagged.'},
+  {name:'Shree Balaji Carpentry', cat:'Carpenter', ward:'Mahadevapura', raw:'No. 5, Behind Petrol Bunk, Kadubeesanahalli, Mahadevapura', parsed:{building:'No. 5',landmark:'Behind Petrol Bunk',street:'—',locality:'Kadubeesanahalli, Mahadevapura',city:'Bengaluru',pincode:'560103'}, s2:'8B4C-E30E-88', bucket:'ghost', reviews:0, reason:'BBMP trade license on file since 2022. No Places match at any radius up to 1km — likely never claimed a Business Profile at all.'},
+
+  {name:'HSR Cool Care AC Repair', cat:'AC Repair (SAB)', ward:'HSR Layout', raw:'27th Main, Near Agara Lake, HSR Layout Sector 2', parsed:{building:'—',landmark:'Near Agara Lake',street:'27th Main',locality:'HSR Layout Sector 2',city:'Bengaluru',pincode:'560102'}, s2:'8B57-F412-2E', bucket:'suppressed', reviews:9, reason:'SAB hiding address correctly, but Google anchors proximity to the hidden point — visible only within ~1.5km of a location the business doesn\'t publicly claim.'},
+  {name:'Sector 2 Bakehouse', cat:'Bakery', ward:'HSR Layout', raw:'Shop 4, 19th Main Road, HSR Layout Sector 2', parsed:{building:'Shop 4',landmark:'—',street:'19th Main Road',locality:'HSR Layout Sector 2',city:'Bengaluru',pincode:'560102'}, s2:'8B57-F416-71', bucket:'verified', reviews:203, reason:'Well-established storefront, consistent identity across all registries and platforms.'},
+  {name:'Modern Tailoring House', cat:'Tailoring', ward:'HSR Layout', raw:'22nd Cross, Near ISRO Layout Gate, HSR Layout', parsed:{building:'—',landmark:'Near ISRO Layout Gate',street:'22nd Cross',locality:'HSR Layout',city:'Bengaluru',pincode:'560102'}, s2:'8B57-F41A-05', bucket:'ghost', reviews:0, reason:'Udyam-registered under Apparel NIC code. No matching Places record — likely never digitised beyond the government filing.'},
+
+  {name:'Indiranagar Salon & Spa Studio', cat:'Salon', ward:'Indiranagar', raw:'100 Feet Road, Near Sony World Signal, Indiranagar', parsed:{building:'—',landmark:'Near Sony World Signal',street:'100 Feet Road',locality:'Indiranagar',city:'Bengaluru',pincode:'560038'}, s2:'8B62-1A03-9D', bucket:'verified', reviews:340, reason:'High-traffic storefront, address public, strong review velocity, fully NAP-consistent.'},
+  {name:'Quick Key Locksmith 24Hrs Indiranagar', cat:'Locksmith', ward:'Indiranagar', raw:'Indiranagar (multiple listed addresses, all unverifiable)', parsed:{building:'—',landmark:'—',street:'—',locality:'Indiranagar',city:'Bengaluru',pincode:'—'}, s2:'8B62-1A07-4C', bucket:'fraud', reviews:156, reason:'Three near-identical listings for the same phone number, each at a different empty address. No BBMP or Udyam record for any of them. Flagged as a probable phantom-listing cluster.'},
+  {name:'Old Airport Road Xerox Point', cat:'Printing & Stationery', ward:'Indiranagar', raw:'12th Main, Near HAL Metro Gate, Indiranagar', parsed:{building:'—',landmark:'Near HAL Metro Gate',street:'12th Main',locality:'Indiranagar',city:'Bengaluru',pincode:'560038'}, s2:'8B62-1A0B-61', bucket:'suppressed', reviews:4, reason:'Claimed listing, but category mismatch ("General Store" instead of "Print Shop") is suppressing impressions for the high-intent searches this business actually serves.'},
+
+  {name:'Banashankari Bike Detailing (Mobile)', cat:'Car/Bike Detailing (SAB)', ward:'Banashankari', raw:'Near ISKCON Vaikuntha Hill, Banashankari 3rd Stage', parsed:{building:'—',landmark:'Near ISKCON Vaikuntha Hill',street:'—',locality:'Banashankari 3rd Stage',city:'Bengaluru',pincode:'560085'}, s2:'8B70-2C11-3F', bucket:'suppressed', reviews:1, reason:'Mobile SAB, address correctly hidden. Entire declared south-Bengaluru service radius currently invisible beyond ~800m of the hidden anchor.'},
+  {name:'Banashankari Devi Electricals', cat:'Electrician', ward:'Banashankari', raw:'Shop 6, Near Devi Temple, Banashankari 2nd Stage', parsed:{building:'Shop 6',landmark:'Near Devi Temple',street:'—',locality:'Banashankari 2nd Stage',city:'Bengaluru',pincode:'560070'}, s2:'8B70-2C15-88', bucket:'ghost', reviews:0, reason:'BBMP-licensed since 2019. No Places match found — landmark ambiguity ("Devi Temple" — 4 nearby candidates) likely defeated geocoding.'},
+  {name:'Forum Mall Road Print Studio', cat:'Printing & Stationery', ward:'Banashankari', raw:'Opp. Forum South Bengaluru, Kanakapura Road', parsed:{building:'—',landmark:'Opp. Forum South Bengaluru',street:'Kanakapura Road',locality:'Banashankari',city:'Bengaluru',pincode:'560085'}, s2:'8B70-2C19-D2', bucket:'verified', reviews:88, reason:'Storefront near a major landmark, fully consistent identity, healthy reviews.'},
+  {name:'Sri Devi Tiffin & Home Kitchen', cat:'Home Kitchen (SAB)', ward:'Banashankari', raw:'Flat 4, Royal Meenakshi Layout, Banashankari', parsed:{building:'Flat 4',landmark:'—',street:'—',locality:'Royal Meenakshi Layout, Banashankari',city:'Bengaluru',pincode:'560085'}, s2:'8B70-2C1D-5A', bucket:'ghost', reviews:0, reason:'Udyam-registered (Food Processing, Micro). No Places listing exists at all — business has never claimed a Google Business Profile.'}
+];
+
+let activeWard = 'all';
+let activeBucket = 'all';
+let selectedIdx = null;
+
+function filtered(){
+  return DATA.filter(d => (activeWard==='all' || d.ward===activeWard) && (activeBucket==='all' || d.bucket===activeBucket));
+}
+
+function renderStats(){
+  const counts = {ghost:0,suppressed:0,fraud:0,verified:0};
+  DATA.forEach(d => counts[d.bucket]++);
+  const total = DATA.length;
+  const descs = {
+    ghost:'Registered, invisible on Maps',
+    suppressed:'On Maps, ranking suppressed',
+    fraud:'Ranking with no registry match',
+    verified:'Registered, visible, healthy'
+  };
+  document.getElementById('statCards').innerHTML = Object.keys(counts).map(k => `
+    <div class="stat-card ${k}">
+      <div class="stat-num">${counts[k]} <small>/ ${total}</small></div>
+      <div class="stat-name">${BUCKET_META[k].label}</div>
+      <div class="stat-desc">${descs[k]}</div>
+    </div>
+  `).join('');
+  document.getElementById('metaTotal').textContent = total;
+}
+
+function renderWards(){
+  const html = [`<button class="ward-item ${activeWard==='all'?'active':''}" data-ward="all">All wards <span class="ward-count">${DATA.length}</span></button>`]
+    .concat(WARDS.map(w => {
+      const n = DATA.filter(d=>d.ward===w).length;
+      return `<button class="ward-item ${activeWard===w?'active':''}" data-ward="${w}">${w} <span class="ward-count">${n}</span></button>`;
+    }));
+  document.getElementById('wardList').innerHTML = html.join('');
+  document.querySelectorAll('.ward-item').forEach(b=>{
+    b.addEventListener('click', ()=>{ activeWard = b.dataset.ward; selectedIdx=null; renderAll(); });
+  });
+
+  // cell map: fabricate small grid of cells per ward colored by dominant bucket
+  const cellHtml = WARDS.map(w=>{
+    const items = DATA.filter(d=>d.ward===w);
+    return items.map(d => `<div class="cell on" style="background:${BUCKET_META[d.bucket].color}" title="${w}"></div>`).join('');
+  }).join('');
+  document.getElementById('cellMap').innerHTML = cellHtml;
+}
+
+function renderTags(){
+  const tags = [{k:'all',label:'All'}, {k:'ghost',label:'Ghost'}, {k:'suppressed',label:'Suppressed'}, {k:'fraud',label:'Fraud'}, {k:'verified',label:'Verified'}];
+  document.getElementById('filterTags').innerHTML = tags.map(t=>{
+    const cls = t.k==='all' ? 'tag-all' : `tag-${t.k}`;
+    return `<button class="tag ${activeBucket===t.k?'active '+cls:''}" data-bucket="${t.k}">${t.label}</button>`;
+  }).join('');
+  document.querySelectorAll('.tag').forEach(b=>{
+    b.addEventListener('click', ()=>{ activeBucket = b.dataset.bucket; selectedIdx=null; renderAll(); });
+  });
+}
+
+function renderLedger(){
+  const rows = filtered();
+  const body = document.getElementById('ledgerBody');
+  if(rows.length===0){
+    body.innerHTML = `<tr class="empty-row"><td colspan="4">No businesses match this filter combination.</td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map((d)=>{
+    const globalIdx = DATA.indexOf(d);
+    return `
+    <tr data-idx="${globalIdx}" class="${selectedIdx===globalIdx?'selected':''}">
+      <td><div class="biz-name">${d.name}</div><div class="biz-cat">${d.cat}</div></td>
+      <td class="biz-ward">${d.ward}</td>
+      <td><span class="status-pill ${d.bucket}">${BUCKET_META[d.bucket].short}</span></td>
+      <td class="reviews">${d.reviews} reviews</td>
+    </tr>`;
+  }).join('');
+  document.querySelectorAll('#ledgerBody tr[data-idx]').forEach(tr=>{
+    tr.addEventListener('click', ()=>{ selectedIdx = parseInt(tr.dataset.idx); renderAll(); });
+  });
+}
+
+function renderDrawer(){
+  const slot = document.getElementById('drawerSlot');
+  const board = document.getElementById('board');
+  if(selectedIdx===null){
+    board.classList.remove('with-drawer');
+    slot.innerHTML = '';
+    return;
+  }
+  board.classList.add('with-drawer');
+  const d = DATA[selectedIdx];
+  const meta = BUCKET_META[d.bucket];
+  const parsedRows = Object.entries(d.parsed).map(([k,v])=>`<span class="k">${k}</span>: <span class="v">"${v}"</span>`).join(',<br>');
+  slot.innerHTML = `
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <div class="drawer-title">${d.name}</div>
+          <div class="biz-cat" style="margin-top:4px;">${d.cat} · ${d.ward}</div>
+        </div>
+        <button class="drawer-close" id="drawerClose">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="drawer-section">
+          <div class="drawer-label">Raw registry address</div>
+          <div class="raw-address">${d.raw}</div>
+        </div>
+        <div class="drawer-section">
+          <div class="drawer-label">LLM-parsed structure</div>
+          <div class="parsed-json">{<br>&nbsp;&nbsp;${parsedRows}<br>}</div>
+        </div>
+        <div class="drawer-section">
+          <div class="drawer-label">S2 cell / reconciliation</div>
+          <div class="s2cell">${d.s2}</div>
+        </div>
+        <div class="drawer-section">
+          <div class="stamp-zone"><div class="stamp ${d.bucket}">${meta.short}</div></div>
+          <div class="reason">${d.reason}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('drawerClose').addEventListener('click', ()=>{ selectedIdx=null; renderAll(); });
+}
+
+function renderAll(){
+  renderWards();
+  renderTags();
+  renderLedger();
+  renderDrawer();
+}
+
+renderStats();
+renderAll();
+</script>
+</body>
+</html>
